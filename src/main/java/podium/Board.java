@@ -53,7 +53,8 @@ record Board(String id, Count count, Period period, Material hand, String title,
 
     /** Second line of the title: how long is left, or whose podium this still is. */
     Component subtitle(ZonedDateTime now, boolean previous) {
-        if (period == Period.EVER) return Messages.of("ever");
+        // a balance or a level is a current value, not something counted since the beginning
+        if (period == Period.EVER) return count.isPlaceholder() ? Component.empty() : Messages.of("ever");
         String which = period.name().toLowerCase(Locale.ROOT);
         return previous ? Messages.of("last-" + which) : Messages.of("this-" + which, Messages.piece("left", left(period.left(now))));
     }

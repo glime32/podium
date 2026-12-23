@@ -84,7 +84,8 @@ final class Stand {
         List<Ranking.Place> top = b.ranking().top(3);
         boolean previous = top.isEmpty() && !b.ranking().last().isEmpty();
         if (previous) top = b.ranking().last();
-        title.show(b.name().colorIfAbsent(NamedTextColor.WHITE).appendNewline().append(b.subtitle(now, previous).colorIfAbsent(NamedTextColor.GRAY)));
+        Component name = b.name().colorIfAbsent(NamedTextColor.WHITE), subtitle = b.subtitle(now, previous);
+        title.show(subtitle.equals(Component.empty()) ? name : name.appendNewline().append(subtitle.colorIfAbsent(NamedTextColor.GRAY)));
         for (int i = 0; i < 3; i++) {
             Ranking.Place p = i < top.size() ? top.get(i) : null;
             statues[i].show(p, b.hand());
