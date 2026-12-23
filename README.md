@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/banner.png" alt="Podium" width="100%"></p>
 
-<p align="center"><img src="docs/demo.gif" alt="A new player takes first place: the old statue sinks into its step and the new one comes up" width="100%"></p>
+<p align="center"><img src="docs/demo.webp" alt="A new player takes first place: the old statue sinks into its step and the new one comes up" width="100%"></p>
 
 Podium puts your three best players of the week on a podium at spawn, as statues with their own skin. They look at whoever walks by. When somebody takes the lead, the old statue sinks into its step and the new one comes up.
 
