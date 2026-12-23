@@ -39,3 +39,9 @@ boards:
 steps:
   body: polished_deepslate
   tops: [gold_block, iron_block, waxed_copper_block]
+
+# For bug reports: writes what the plugin does and why in plugins/Podium/journaux/.
+# Never a player name, an address or a message.
+# Pour signaler un bug : écrit ce que fait le plugin, et pourquoi, dans plugins/Podium/journaux/.
+# Jamais un pseudo, une adresse ni un message.
+journal: false

@@ -41,6 +41,10 @@ final class Stands implements Listener {
         for (Map<?, ?> line : YamlConfiguration.loadConfiguration(file).getMapList("stands")) add(line);
     }
 
+    int size() {
+        return stands.size();
+    }
+
     private void add(Map<?, ?> line) {
         World world = Bukkit.getWorld(String.valueOf(line.get("world")));
         if (world == null) {
@@ -108,7 +112,10 @@ final class Stands implements Listener {
         Layout layout = new Layout((int) Math.round(at.getX()) + ahead.getModX() * 3, at.getBlockY(),
                 (int) Math.round(at.getZ()) + ahead.getModZ() * 3, ahead.getOppositeFace());
         Stand stand = new Stand(plugin, store, at.getWorld(), layout, board);
-        if (!stand.hasRoom()) return false;
+        boolean room = stand.hasRoom();
+        plugin.journal().note(room ? "podium_construit" : "refus", "regle", "6 blocs de large, 2 de profondeur, 5 de haut",
+                "cause", room ? "aucune" : "pas assez de place", "classement", board);
+        if (!room) return false;
         stand.build(plugin.steps());
         stands.add(stand);
         write();

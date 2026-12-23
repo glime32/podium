@@ -43,6 +43,7 @@ public final class PodiumPlugin extends JavaPlugin implements Listener {
 
     private volatile Map<String, Board> boards = Map.of();
     private volatile Stand.Steps steps;
+    private Journal journal;
     private Store store;
     private Stands stands;
     private int seconds;
@@ -50,6 +51,7 @@ public final class PodiumPlugin extends JavaPlugin implements Listener {
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        journal = new Journal(getDataPath().resolve("journaux"), getPluginMeta().getVersion(), getLogger());
         store = new Store(getDataPath().resolve("data.json"));
         try {
             store.read();
@@ -59,15 +61,19 @@ public final class PodiumPlugin extends JavaPlugin implements Listener {
         load();
         stands = new Stands(this, store);
         stands.read();
+        journal.note("demarrage", "serveur", Bukkit.getName() + " " + Bukkit.getMinecraftVersion(), "classements", boards.size(), "podiums", stands.size());
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getPluginManager().registerEvents(stands, this);
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, e -> e.registrar().register(command(), "Podiums and rankings"));
         Bukkit.getGlobalRegionScheduler().runAtFixedRate(this, t -> second(), 20, 20);
         Bukkit.getAsyncScheduler().runAtFixedRate(this, t -> save(), 1, 1, TimeUnit.MINUTES);
+        Bukkit.getAsyncScheduler().runAtFixedRate(this, t -> journal.write(), 5, 5, TimeUnit.SECONDS);
     }
 
     @Override
     public void onDisable() {
+        journal.note("arret", "joueurs", Bukkit.getOnlinePlayers().size());
+        journal.write();
         stands.removeEntities();
         save();
         Messages.close();
@@ -75,6 +81,7 @@ public final class PodiumPlugin extends JavaPlugin implements Listener {
 
     private void load() {
         reloadConfig();
+        journal.on(getConfig().getBoolean("journal"));
         Messages.load(this);
         Map<String, Board> read = new LinkedHashMap<>();
         ConfigurationSection all = getConfig().getConfigurationSection("boards");
@@ -105,6 +112,7 @@ public final class PodiumPlugin extends JavaPlugin implements Listener {
             store.write(boards.values());
         } catch (IOException e) {
             getLogger().log(Level.SEVERE, "Scores could not be saved", e);
+            journal.error("sauvegarde", e);
         }
     }
 
@@ -141,6 +149,8 @@ public final class PodiumPlugin extends JavaPlugin implements Listener {
         List<Ranking.Place> winners = b.ranking().turn(today, Bukkit.getOnlinePlayers().stream().map(Player::getUniqueId).collect(Collectors.toSet()));
         getLogger().info("Board \"" + b.id() + "\" starts again. Winners: " + (winners.isEmpty() ? "nobody"
                 : winners.stream().map(w -> w.name() + " (" + w.score() + ")").collect(Collectors.joining(", "))));
+        journal.note("periode_fin", "classement", b.id(), "duree", b.period().name(), "gagnants", winners.size(),
+                "absents", winners.stream().filter(w -> Bukkit.getPlayer(w.id()) == null).count(), "joueurs", Bukkit.getOnlinePlayers().size());
         if (winners.isEmpty()) return;
         List<Component> names = new ArrayList<>();
         for (int i = 0; i < winners.size(); i++) {
@@ -169,6 +179,7 @@ public final class PodiumPlugin extends JavaPlugin implements Listener {
         List<String> owed = store.collect(p.getUniqueId());
         if (owed.isEmpty()) return;
         p.getScheduler().runDelayed(this, t -> {
+            journal.note("prix_en_retard", "commandes", owed.size());
             p.sendMessage(Messages.of("late-prize"));
             give(p, owed);
         }, () -> store.owe(p.getUniqueId(), owed), 60);
@@ -250,5 +261,9 @@ public final class PodiumPlugin extends JavaPlugin implements Listener {
 
     Stand.Steps steps() {
         return steps;
+    }
+
+    Journal journal() {
+        return journal;
     }
 }
