@@ -1,0 +1,19 @@
+name: Podium
+version: "${version}"
+main: podium.PodiumPlugin
+api-version: "26.3"
+folia-supported: true
+description: Weekly rankings with living statues of the three best players.
+dependencies:
+  server:
+    PlaceholderAPI:
+      load: BEFORE
+      required: false
+      join-classpath: true
+permissions:
+  podium.top:
+    description: See the rankings
+    default: true
+  podium.admin:
+    description: Build and remove podiums, close a period, reload
+    default: op

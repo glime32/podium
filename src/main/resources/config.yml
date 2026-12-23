@@ -1,0 +1,41 @@
+# One block per ranking. The name (miners) is what you type after /podium create.
+# Un bloc par classement. Le nom (miners) est celui qu'on tape après /podium create.
+#
+# count: blocks-mined, mobs-killed, players-killed, fish-caught, trades, time-played, distance,
+#        or any numeric placeholder of PlaceholderAPI, such as "%vault_eco_balance%"
+#        ou n'importe quel nombre donné par PlaceholderAPI, comme "%vault_eco_balance%"
+# every: day, week (from Monday / dès lundi), month, ever
+# hand:  the item the statues hold / l'objet que tiennent les statues
+# prizes: console commands for the first, second and third when the period ends.
+#         Winners who are away get theirs when they come back.
+#         Commandes de la console pour les trois premiers à la fin de la période.
+#         Un gagnant absent reçoit son prix à son retour.
+# title, unit: optional, to write your own / facultatifs, pour écrire les vôtres
+boards:
+  miners:
+    count: blocks-mined
+    every: week
+    hand: diamond_pickaxe
+    prizes:
+      1: [give <player> diamond 16]
+      2: [give <player> diamond 8]
+      3: [give <player> diamond 4]
+  hunters:
+    count: mobs-killed
+    every: week
+    hand: diamond_sword
+  regulars:
+    count: time-played
+    every: month
+    hand: clock
+#  richest:
+#    count: "%vault_eco_balance%"
+#    every: ever
+#    title: "Richest players"
+#    unit: "<n> $"
+
+# Blocks used by /podium create. You can replace them in the world afterwards.
+# Blocs posés par /podium create. Vous pouvez ensuite les remplacer dans le monde.
+steps:
+  body: polished_deepslate
+  tops: [gold_block, iron_block, waxed_copper_block]

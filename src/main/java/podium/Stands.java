@@ -1,0 +1,155 @@
+package podium;
+
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.block.BlockFace;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Mannequin;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.world.WorldLoadEvent;
+import org.bukkit.inventory.EquipmentSlot;
+
+import java.io.File;
+import java.io.IOException;
+import java.time.ZonedDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.logging.Level;
+
+/** The podiums placed in the worlds, listed in stands.yml. */
+final class Stands implements Listener {
+
+    private final PodiumPlugin plugin;
+    private final Store store;
+    private final File file;
+    private final List<Stand> stands = new CopyOnWriteArrayList<>();
+    /** Lines of the file whose world is not loaded. */
+    private final List<Map<?, ?>> away = new CopyOnWriteArrayList<>();
+
+    Stands(PodiumPlugin plugin, Store store) {
+        this.plugin = plugin;
+        this.store = store;
+        this.file = new File(plugin.getDataFolder(), "stands.yml");
+    }
+
+    void read() {
+        for (Map<?, ?> line : YamlConfiguration.loadConfiguration(file).getMapList("stands")) add(line);
+    }
+
+    private void add(Map<?, ?> line) {
+        World world = Bukkit.getWorld(String.valueOf(line.get("world")));
+        if (world == null) {
+            away.add(line);
+            return;
+        }
+        try {
+            Layout layout = new Layout((int) line.get("x"), (int) line.get("y"), (int) line.get("z"), BlockFace.valueOf(String.valueOf(line.get("facing"))));
+            stands.add(new Stand(plugin, store, world, layout, String.valueOf(line.get("board"))));
+        } catch (RuntimeException e) {
+            plugin.getLogger().warning("stands.yml: line ignored, " + line);
+        }
+    }
+
+    @EventHandler
+    public void loaded(WorldLoadEvent e) {
+        List<Map<?, ?>> lines = away.stream().filter(l -> e.getWorld().getName().equals(l.get("world"))).toList();
+        away.removeAll(lines);
+        lines.forEach(this::add);
+    }
+
+    private void write() {
+        List<Map<?, ?>> lines = new ArrayList<>(away);
+        for (Stand s : stands) {
+            Layout l = s.layout();
+            lines.add(Map.of("board", s.board(), "world", s.world().getName(), "x", l.x(), "y", l.y(), "z", l.z(), "facing", l.facing().name()));
+        }
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.set("stands", lines);
+        try {
+            yaml.save(file);
+        } catch (IOException e) {
+            plugin.getLogger().log(Level.SEVERE, "Could not write " + file, e);
+        }
+    }
+
+    /** Once a second. Podiums in unloaded chunks have nothing to show. */
+    void refresh() {
+        ZonedDateTime now = ZonedDateTime.now();
+        for (Stand s : stands) {
+            Board b = plugin.board(s.board());
+            if (b == null || !isLoaded(s)) continue;
+            Bukkit.getRegionScheduler().execute(plugin, s.world(), s.layout().x() >> 4, s.layout().z() >> 4, () -> {
+                if (isLoaded(s) && stands.contains(s)) s.refresh(b, now);
+            });
+        }
+    }
+
+    private static boolean isLoaded(Stand s) {
+        Layout l = s.layout();
+        for (int cx = l.x() - 4 >> 4; cx <= l.x() + 4 >> 4; cx++)
+            for (int cz = l.z() - 4 >> 4; cz <= l.z() + 4 >> 4; cz++)
+                if (!s.world().isChunkLoaded(cx, cz)) return false;
+        return true;
+    }
+
+    /** Builds a podium three blocks in front of someone, facing them. Returns false if something is in the way. */
+    boolean create(Location at, String board) {
+        BlockFace ahead = switch (Math.floorMod(Math.round(at.getYaw() / 90), 4)) {
+            case 0 -> BlockFace.SOUTH;
+            case 1 -> BlockFace.WEST;
+            case 2 -> BlockFace.NORTH;
+            default -> BlockFace.EAST;
+        };
+        Layout layout = new Layout((int) Math.round(at.getX()) + ahead.getModX() * 3, at.getBlockY(),
+                (int) Math.round(at.getZ()) + ahead.getModZ() * 3, ahead.getOppositeFace());
+        Stand stand = new Stand(plugin, store, at.getWorld(), layout, board);
+        if (!stand.hasRoom()) return false;
+        stand.build(plugin.steps());
+        stands.add(stand);
+        write();
+        plugin.getLogger().info("Podium \"" + board + "\" built in " + at.getWorld().getName() + " at " + layout.x() + " " + layout.y() + " " + layout.z());
+        return true;
+    }
+
+    /** Removes the closest podium within ten blocks and returns its board, or null if there is none. */
+    String remove(Location at) {
+        Stand closest = null;
+        double best = 100;
+        for (Stand s : stands) {
+            if (!s.world().equals(at.getWorld())) continue;
+            double d = s.layout().title().toLocation(s.world()).distanceSquared(at);
+            if (d < best) {
+                best = d;
+                closest = s;
+            }
+        }
+        if (closest == null) return null;
+        stands.remove(closest);
+        closest.takeDown(plugin.steps());
+        write();
+        plugin.getLogger().info("Podium \"" + closest.board() + "\" removed");
+        return closest.board();
+    }
+
+    void removeEntities() {
+        for (Stand s : stands)
+            if (Bukkit.isOwnedByCurrentRegion(s.layout().title().toLocation(s.world()), 1)) s.removeEntities();
+    }
+
+    @EventHandler
+    public void click(PlayerInteractEntityEvent e) {
+        if (!(e.getRightClicked() instanceof Mannequin) || e.getHand() != EquipmentSlot.HAND) return;
+        for (Stand s : stands)
+            if (s.has(e.getRightClicked())) {
+                e.setCancelled(true);
+                Board b = plugin.board(s.board());
+                if (b != null) plugin.sendTop(e.getPlayer(), b);
+                return;
+            }
+    }
+}
