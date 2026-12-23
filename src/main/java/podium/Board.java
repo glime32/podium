@@ -48,7 +48,7 @@ record Board(String id, Count count, Period period, Material hand, String title,
     Component written(long score) {
         String n = count.write(score);
         if (unit != null) return MiniMessage.miniMessage().deserialize(unit, Placeholder.unparsed("n", n));
-        return Messages.of(count.isPlaceholder() ? "unit-other" : "unit-" + count.id(), Messages.arg("n", n));
+        return Messages.of("unit-" + (count.isPlaceholder() ? "other" : count.id()) + (score == 1 ? "-one" : ""), Messages.arg("n", n));
     }
 
     /** Second line of the title: how long is left, or whose podium this still is. */

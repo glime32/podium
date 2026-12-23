@@ -7,7 +7,9 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Mannequin;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.world.WorldLoadEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -57,6 +59,12 @@ final class Stands implements Listener {
         } catch (RuntimeException e) {
             plugin.getLogger().warning("stands.yml: line ignored, " + line);
         }
+    }
+
+    /** A protected spawn often keeps every creature out, and the server counts statues among them. */
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void spawn(CreatureSpawnEvent e) {
+        if (e.getEntity() instanceof Mannequin && e.getEntity().getScoreboardTags().contains(Statue.TAG)) e.setCancelled(false);
     }
 
     @EventHandler

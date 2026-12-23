@@ -36,8 +36,11 @@ final class Messages {
             var builtIn = plugin.getResource("lang/" + lang + ".yml");
             if (builtIn != null)
                 yaml.setDefaults(YamlConfiguration.loadConfiguration(new InputStreamReader(builtIn, StandardCharsets.UTF_8)));
+            // a file written by an older version does not have the newer texts
+            yaml.options().copyDefaults(true);
             Map<String, String> texts = new HashMap<>();
             for (String key : yaml.getKeys(true)) texts.put("podium." + key, yaml.getString(key));
+            for (String key : yaml.getKeys(true)) if (key.startsWith("unit-")) texts.putIfAbsent("podium." + key + "-one", yaml.getString(key));
             store.registerAll(Locale.forLanguageTag(lang.replace('_', '-')), texts);
         }
         GlobalTranslator.translator().addSource(store);

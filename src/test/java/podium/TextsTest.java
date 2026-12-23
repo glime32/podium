@@ -35,6 +35,8 @@ class TextsTest {
         for (String count : Count.names()) {
             assertTrue(en.contains("title-" + count), count);
             assertTrue(en.contains("unit-" + count), count);
+            // "1 blocks" on a plaque
+            assertTrue(en.getString("unit-" + count).equals("<n>") || en.contains("unit-" + count + "-one"), count);
         }
         for (Period p : Period.values()) {
             String name = p.name().toLowerCase(Locale.ROOT);

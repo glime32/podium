@@ -14,10 +14,11 @@ One command builds it. No other plugin needed, nothing to install for players. *
 - Gives the prizes you choose to the first three. Winners who are away get theirs when they come back.
 - Writes the plaques in the language of whoever reads them: two players in front of the same statue can read "12 blocks" and "12 blocs".
 - Keeps last week's winners up until somebody scores.
+- Works in a spawn protected by WorldGuard, even where creatures are not allowed to spawn.
 
 ## Install
 
-Paper or Folia 26.3, Java 25. Put `podium-1.0.0.jar` in `plugins/`, restart, stand where you want the podium and type `/podium create miners`.
+Paper or Folia 26.3, Java 25. Put `podium-1.0.1.jar` in `plugins/`, restart, stand where you want the podium and type `/podium create miners`.
 
 ## Configuration
 
@@ -68,7 +69,7 @@ MIT licence.
 
 Podium met vos trois meilleurs joueurs de la semaine sur un podium, au spawn, en statues avec leur propre skin. Elles suivent des yeux ceux qui passent. Quand quelqu'un prend la tête, l'ancienne statue s'enfonce dans sa marche et la nouvelle en sort.
 
-Une seule commande le construit : placez-vous devant l'endroit voulu et tapez `/podium create miners`. Aucun autre plugin, rien à installer pour les joueurs.
+Une seule commande le construit : placez-vous devant l'endroit voulu et tapez `/podium create miners`. Aucun autre plugin, rien à installer pour les joueurs. Il marche dans un spawn protégé par WorldGuard, même là où les créatures n'ont pas le droit d'apparaître.
 
 **Ce qui compte.** Blocs minés, monstres ou joueurs tués, poissons, échanges, temps de jeu, distance, ou n'importe quel nombre donné par PlaceholderAPI, comme l'argent. Le classement repart chaque jour, chaque semaine ou chaque mois, ou jamais. Seul ce qui est fait pendant la période compte, même pour un joueur présent depuis des années.
 

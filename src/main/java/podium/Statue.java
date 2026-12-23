@@ -26,6 +26,7 @@ import java.util.UUID;
  */
 final class Statue {
 
+    static final String TAG = "podium";
     private static final double SIZE = 1.9, SPEED = 0.13;
     private static final double SIGHT = 9;
 
@@ -69,6 +70,7 @@ final class Statue {
         pitch = 0;
         Location at = rest.clone().subtract(0, depth, 0);
         body = rest.getWorld().spawn(at, Mannequin.class, m -> {
+            m.addScoreboardTag(TAG);
             m.setPersistent(false);
             m.setInvulnerable(true);
             m.setImmovable(true);
