@@ -52,6 +52,8 @@ final class Stand {
                     d.setPersistent(false);
                     d.setBillboard(Display.Billboard.FIXED);
                     d.setBackgroundColor(Color.fromARGB(0));
+                    // the title is read against the sky, clouds included
+                    d.setShadowed(this == title);
                     d.setLineWidth(1000);
                     d.setTransformation(new Transformation(new Vector3f(), new Quaternionf(), new Vector3f((float) scale), new Quaternionf()));
                 });
@@ -84,8 +86,8 @@ final class Stand {
         List<Ranking.Place> top = b.ranking().top(3);
         boolean previous = top.isEmpty() && !b.ranking().last().isEmpty();
         if (previous) top = b.ranking().last();
-        Component name = b.name().colorIfAbsent(NamedTextColor.WHITE), subtitle = b.subtitle(now, previous);
-        title.show(subtitle.equals(Component.empty()) ? name : name.appendNewline().append(subtitle.colorIfAbsent(NamedTextColor.GRAY)));
+        Component name = b.name().colorIfAbsent(NamedTextColor.GOLD), subtitle = b.subtitle(now, previous);
+        title.show(subtitle.equals(Component.empty()) ? name : name.appendNewline().append(subtitle.colorIfAbsent(NamedTextColor.WHITE)));
         for (int i = 0; i < 3; i++) {
             Ranking.Place p = i < top.size() ? top.get(i) : null;
             statues[i].show(p, b.hand());

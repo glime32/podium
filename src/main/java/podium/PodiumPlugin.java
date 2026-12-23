@@ -96,7 +96,7 @@ public final class PodiumPlugin extends JavaPlugin implements Listener {
         List<Material> tops = new ArrayList<>();
         for (String name : getConfig().getStringList("steps.tops")) tops.add(block(name, Material.GOLD_BLOCK));
         while (tops.size() < 3) tops.add(Material.GOLD_BLOCK);
-        steps = new Stand.Steps(block(getConfig().getString("steps.body", ""), Material.POLISHED_DEEPSLATE), List.copyOf(tops));
+        steps = new Stand.Steps(block(getConfig().getString("steps.body"), Material.POLISHED_DEEPSLATE), List.copyOf(tops));
         getLogger().info("Boards: " + String.join(", ", read.keySet()));
     }
 

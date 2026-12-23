@@ -21,8 +21,8 @@ record Layout(int x, int y, int z, BlockFace facing) {
     private static final int[] HEIGHT = {3, 2, 1};
     private static final int STATUE = 2;
 
-    static final double PLAQUE_SCALE = 0.75;
-    static final double TITLE_SCALE = 1.5;
+    static final double PLAQUE_SCALE = 1;
+    static final double TITLE_SCALE = 1.8;
     /** Height of a line of text of scale 1, in blocks. */
     private static final double LINE = 0.25;
 
