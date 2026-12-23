@@ -42,6 +42,13 @@ class TextsTest {
         }
     }
 
+    /** A plaque is only written again when this says so. */
+    @Test
+    void aNewScoreIsANewText() {
+        assertEquals(Messages.of("unit-blocks-mined", Messages.arg("n", 20)), Messages.of("unit-blocks-mined", Messages.arg("n", 20)));
+        assertNotEquals(Messages.of("unit-blocks-mined", Messages.arg("n", 20)), Messages.of("unit-blocks-mined", Messages.arg("n", 21)));
+    }
+
     @Test
     void theDefaultBoardsUseKnownCounts() {
         var boards = read("config.yml").getConfigurationSection("boards");

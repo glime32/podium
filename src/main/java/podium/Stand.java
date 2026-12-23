@@ -61,6 +61,9 @@ final class Stand {
             }
             if (text.equals(shown)) return;
             shown = text;
+            // the server ignores a text it takes for the one already there, and it does not look at the arguments
+            // of a translation: without the first line, "20 blocks" never becomes "21 blocks"
+            display.text(Component.empty());
             display.text(text);
         }
 
