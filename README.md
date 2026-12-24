@@ -9,7 +9,7 @@ One command builds it. No other plugin needed, nothing to install for players. *
 
 ## What it does
 
-- Ranks players on blocks mined, mobs or players killed, fish caught, trades, time played, distance, or any number [PlaceholderAPI](https://placeholderapi.com) can give, such as their balance.
+- Ranks players on blocks mined, mobs or players killed, fish caught, trades, time played, distance, or any number [PlaceholderAPI](https://placeholderapi.com) can give, such as their balance, with its decimals if you ask (`decimals: true`).
 - Starts again every day, week or month, or never. Only what players do during the period counts, even if they had played for years before you installed it.
 - Gives the prizes you choose to the first three. Winners who are away get theirs when they come back.
 - Writes the plaques in the language of whoever reads them: two players in front of the same statue can read "12 blocks" and "12 blocs".
@@ -71,7 +71,7 @@ Podium met vos trois meilleurs joueurs de la semaine sur un podium, au spawn, en
 
 Une seule commande le construit : placez-vous devant l'endroit voulu et tapez `/podium create miners`. Aucun autre plugin, rien à installer pour les joueurs. Il marche dans un spawn protégé par WorldGuard, même là où les créatures n'ont pas le droit d'apparaître.
 
-**Ce qui compte.** Blocs minés, monstres ou joueurs tués, poissons, échanges, temps de jeu, distance, ou n'importe quel nombre donné par PlaceholderAPI, comme l'argent. Le classement repart chaque jour, chaque semaine ou chaque mois, ou jamais. Seul ce qui est fait pendant la période compte, même pour un joueur présent depuis des années.
+**Ce qui compte.** Blocs minés, monstres ou joueurs tués, poissons, échanges, temps de jeu, distance, ou n'importe quel nombre donné par PlaceholderAPI, comme l'argent, avec ses décimales si vous le demandez (`decimals: true`). Le classement repart chaque jour, chaque semaine ou chaque mois, ou jamais. Seul ce qui est fait pendant la période compte, même pour un joueur présent depuis des années.
 
 **Les prix.** Vos commandes, pour les trois premiers. Un gagnant absent reçoit le sien à son retour. Les gagnants de la semaine passée restent en place jusqu'à ce que quelqu'un marque.
 

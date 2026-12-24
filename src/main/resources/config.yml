@@ -11,6 +11,8 @@
 #         Commandes de la console pour les trois premiers à la fin de la période.
 #         Un gagnant absent reçoit son prix à son retour.
 # title, unit: optional, to write your own / facultatifs, pour écrire les vôtres
+# decimals: true keeps two decimals of a PlaceholderAPI number, such as a kill/death ratio
+#           garde deux décimales d'un nombre de PlaceholderAPI, comme un ratio. Sans lui, 0.75 vaut 0
 boards:
   miners:
     count: blocks-mined
@@ -33,6 +35,10 @@ boards:
 #    every: ever
 #    title: "Richest players"
 #    unit: "<n> $"
+#  ratio:
+#    count: "%math_2:{statistic_player_kills}/{statistic_deaths}%"
+#    every: ever
+#    decimals: false
 
 # Blocks used by /podium create. You can replace them in the world afterwards.
 # Blocs posés par /podium create. Vous pouvez ensuite les remplacer dans le monde.

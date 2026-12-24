@@ -21,7 +21,7 @@ record Board(String id, Count count, Period period, Material hand, String title,
     /** @return null, with a line in the console, if the board cannot work */
     static Board read(ConfigurationSection c, Logger log) {
         String id = c.getName(), what = c.getString("count", "");
-        Count count = Count.named(what);
+        Count count = Count.named(what, c.getBoolean("decimals", false));
         if (count == null) {
             log.warning("Board \"" + id + "\" ignored: " + (what.startsWith("%") ? "PlaceholderAPI is not installed"
                     : "count: \"" + what + "\" is not one of " + Count.names()));
@@ -48,7 +48,7 @@ record Board(String id, Count count, Period period, Material hand, String title,
     Component written(long score) {
         String n = count.write(score);
         if (unit != null) return MiniMessage.miniMessage().deserialize(unit, Placeholder.unparsed("n", n));
-        return Messages.of("unit-" + (count.isPlaceholder() ? "other" : count.id()) + (score == 1 ? "-one" : ""), Messages.arg("n", n));
+        return Messages.of("unit-" + (count.isPlaceholder() ? "other" : count.id()) + (score == count.one() ? "-one" : ""), Messages.arg("n", n));
     }
 
     /** Second line of the title: how long is left, or whose podium this still is. */

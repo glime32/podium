@@ -80,6 +80,18 @@ class TextsTest {
     }
 
     @Test
+    void decimalsAreKeptOnlyWhenAsked() {
+        assertEquals(1, Count.number("1.75"));
+        assertEquals(175, Count.hundredths("1.75"));
+        assertEquals(175, Count.hundredths("1,75"));
+        assertEquals(123_456, Count.hundredths("1,234.56"));
+        assertEquals(123_400, Count.hundredths("1,234"));
+        assertEquals("0.05", Count.decimal(5));
+        assertEquals("1.5", Count.decimal(150));
+        assertEquals("1 234", Count.decimal(123_400));
+    }
+
+    @Test
     void headsTurnTheShortWay() {
         assertEquals(-20, Statue.wrap(340));
         assertEquals(170, Statue.wrap(-190));

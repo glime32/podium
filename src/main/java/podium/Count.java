@@ -37,8 +37,16 @@ record Count(String id, ToLongFunction<Player> reader) {
 
     /** @return null if nothing has this name */
     static Count named(String id) {
-        if (id.startsWith("%") && id.endsWith("%"))
-            return Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI") ? new Count(id, p -> number(PlaceholderAPI.setPlaceholders(p, id))) : null;
+        return named(id, false);
+    }
+
+    /** With decimals, a placeholder is kept in hundredths and the id ends with "#2": the two never mix. */
+    static Count named(String id, boolean decimals) {
+        if (id.startsWith("%") && id.endsWith("%")) {
+            if (!Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) return null;
+            if (decimals) return new Count(id + "#2", p -> hundredths(PlaceholderAPI.setPlaceholders(p, id)));
+            return new Count(id, p -> number(PlaceholderAPI.setPlaceholders(p, id)));
+        }
         return BUILT_IN.stream().filter(c -> c.id.equals(id)).findFirst().orElse(null);
     }
 
@@ -50,17 +58,44 @@ record Count(String id, ToLongFunction<Player> reader) {
         return id.startsWith("%");
     }
 
+    boolean isDecimal() {
+        return id.endsWith("#2");
+    }
+
+    /** What a score of exactly one looks like. */
+    long one() {
+        return isDecimal() ? 100 : 1;
+    }
+
     /** "1,234.5" and "1 234" are both numbers to a placeholder. */
     static long number(String text) {
+        return (long) parse(text);
+    }
+
+    /** 1.75 is 175. "1,75" too: a comma before the last one or two digits cannot separate thousands. */
+    static long hundredths(String text) {
+        return Math.round(parse(text.strip().replaceFirst(",(\\d{1,2})$", ".$1")) * 100);
+    }
+
+    private static double parse(String text) {
         try {
-            return (long) Double.parseDouble(text.replaceAll("[,\\s\\u00a0\\u202f]", ""));
+            return Double.parseDouble(text.replaceAll("[,\\s\\u00a0\\u202f]", ""));
         } catch (NumberFormatException e) {
             return 0;
         }
     }
 
+    /** 175 is "1.75", 150 is "1.5", 200 is "2". */
+    static String decimal(long hundredths) {
+        long rest = hundredths % 100;
+        String whole = group(hundredths / 100);
+        if (rest == 0) return whole;
+        return whole + (rest % 10 == 0 ? "." + rest / 10 : (rest < 10 ? ".0" : ".") + rest);
+    }
+
     /** The score as written on a plaque, without its unit. */
     String write(long score) {
+        if (isDecimal()) return decimal(score);
         return switch (id) {
             case "time-played" -> {
                 long minutes = score / 1200;
