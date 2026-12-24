@@ -3,7 +3,10 @@ package podium;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 
@@ -76,6 +79,25 @@ class RankingTest {
         week.see(ANA, "Ana", 20);
         week.see(ANA, "Ana", 25);
         assertEquals(5, week.score(ANA));
+    }
+
+    @Test
+    void theThreeBestAreAlwaysTheOnesAFullSortWouldGive() {
+        Random random = new Random(7);
+        Ranking ever = new Ranking("distance", Period.EVER, TUESDAY);
+        Map<String, Long> all = new HashMap<>();
+        for (int i = 0; i < 5000; i++) {
+            int n = random.nextInt(40);
+            // sometimes lower than before: a balance goes down too
+            long total = random.nextInt(60);
+            ever.see(new UUID(1, n), "P" + n, total);
+            all.put("P" + n, total);
+            List<String> expected = all.entrySet().stream().filter(e -> e.getValue() > 0)
+                    .sorted(Map.Entry.<String, Long>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey()))
+                    .map(e -> e.getKey() + " " + e.getValue()).toList();
+            assertEquals(expected.stream().limit(3).toList(), names(ever.top(3)));
+            assertEquals(expected.stream().limit(10).toList(), names(ever.top(10)));
+        }
     }
 
     @Test

@@ -31,6 +31,7 @@ final class Stand {
     private final World world;
     private final Layout layout;
     private final String board;
+    private final Steps steps;
     private final Statue[] statues = new Statue[3];
     private final Text[] plaques = new Text[3];
     private final Text title;
@@ -72,10 +73,12 @@ final class Stand {
         }
     }
 
-    Stand(Plugin plugin, Store store, World world, Layout layout, String board) {
+    /** @param steps the blocks it is built with, null if nobody remembers */
+    Stand(Plugin plugin, Store store, World world, Layout layout, String board, Steps steps) {
         this.world = world;
         this.layout = layout;
         this.board = board;
+        this.steps = steps;
         for (int i = 0; i < 3; i++) {
             Location rest = layout.statue(i).toLocation(world).setRotation(layout.yaw(), 0);
             statues[i] = new Statue(plugin, store, rest, i == 0);
@@ -107,7 +110,7 @@ final class Stand {
         return true;
     }
 
-    void build(Steps steps) {
+    void build() {
         for (int i = 0; i < 3; i++)
             for (BlockPosition p : layout.step(i)) block(p).setType(steps.at(layout, i, p));
     }
@@ -148,7 +151,11 @@ final class Stand {
         return board;
     }
 
-    /** Blocks of the steps, from config.yml. */
+    Steps steps() {
+        return steps;
+    }
+
+    /** Blocks of the steps, from config.yml when it was built. */
     record Steps(Material body, List<Material> tops) {
         Material at(Layout layout, int place, BlockPosition block) {
             return layout.isTop(place, block) ? tops.get(place) : body;

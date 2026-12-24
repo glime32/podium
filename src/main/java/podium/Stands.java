@@ -2,6 +2,7 @@ package podium;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.BlockFace;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -12,14 +13,17 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.world.WorldLoadEvent;
+import org.bukkit.event.world.WorldUnloadEvent;
 import org.bukkit.inventory.EquipmentSlot;
 
 import java.io.File;
 import java.io.IOException;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.logging.Level;
 
@@ -30,7 +34,7 @@ final class Stands implements Listener {
     private final Store store;
     private final File file;
     private final List<Stand> stands = new CopyOnWriteArrayList<>();
-    /** Lines of the file whose world is not loaded. */
+    /** Lines of the file whose world is not loaded, or that make no sense: written back as they are. */
     private final List<Map<?, ?>> away = new CopyOnWriteArrayList<>();
 
     Stands(PodiumPlugin plugin, Store store) {
@@ -55,10 +59,19 @@ final class Stands implements Listener {
         }
         try {
             Layout layout = new Layout((int) line.get("x"), (int) line.get("y"), (int) line.get("z"), BlockFace.valueOf(String.valueOf(line.get("facing"))));
-            stands.add(new Stand(plugin, store, world, layout, String.valueOf(line.get("board"))));
+            stands.add(new Stand(plugin, store, world, layout, String.valueOf(line.get("board")), builtWith(line)));
         } catch (RuntimeException e) {
+            away.add(line);
             plugin.getLogger().warning("stands.yml: line ignored, " + line);
         }
+    }
+
+    /** The blocks of its steps, null for a podium built before they were written down. */
+    private static Stand.Steps builtWith(Map<?, ?> line) {
+        if (!(line.get("tops") instanceof List<?> tops) || tops.size() != 3) return null;
+        Material body = Material.matchMaterial(String.valueOf(line.get("body")));
+        List<Material> found = tops.stream().map(t -> Material.matchMaterial(String.valueOf(t))).filter(Objects::nonNull).toList();
+        return body == null || found.size() != 3 ? null : new Stand.Steps(body, found);
     }
 
     /** A protected spawn often keeps every creature out, and the server counts statues among them. */
@@ -74,12 +87,31 @@ final class Stands implements Listener {
         lines.forEach(this::add);
     }
 
+    /** The same world opened again is another object: its podiums go back to being lines of the file until then. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void unloaded(WorldUnloadEvent e) {
+        for (Stand s : stands) {
+            if (!s.world().equals(e.getWorld())) continue;
+            stands.remove(s);
+            s.removeEntities();
+            away.add(line(s));
+        }
+    }
+
+    private static Map<String, Object> line(Stand s) {
+        Layout l = s.layout();
+        Map<String, Object> line = new LinkedHashMap<>(Map.of("board", s.board(), "world", s.world().getName(), "x", l.x(), "y", l.y(), "z", l.z(),
+                "facing", l.facing().name()));
+        if (s.steps() != null) {
+            line.put("body", s.steps().body().name());
+            line.put("tops", s.steps().tops().stream().map(Material::name).toList());
+        }
+        return line;
+    }
+
     private void write() {
         List<Map<?, ?>> lines = new ArrayList<>(away);
-        for (Stand s : stands) {
-            Layout l = s.layout();
-            lines.add(Map.of("board", s.board(), "world", s.world().getName(), "x", l.x(), "y", l.y(), "z", l.z(), "facing", l.facing().name()));
-        }
+        for (Stand s : stands) lines.add(line(s));
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.set("stands", lines);
         try {
@@ -119,12 +151,12 @@ final class Stands implements Listener {
         };
         Layout layout = new Layout((int) Math.round(at.getX()) + ahead.getModX() * 3, at.getBlockY(),
                 (int) Math.round(at.getZ()) + ahead.getModZ() * 3, ahead.getOppositeFace());
-        Stand stand = new Stand(plugin, store, at.getWorld(), layout, board);
+        Stand stand = new Stand(plugin, store, at.getWorld(), layout, board, plugin.steps());
         boolean room = stand.hasRoom();
         plugin.journal().note(room ? "podium_construit" : "refus", "regle", "6 blocs de large, 2 de profondeur, 5 de haut",
                 "cause", room ? "aucune" : "pas assez de place", "classement", board);
         if (!room) return false;
-        stand.build(plugin.steps());
+        stand.build();
         stands.add(stand);
         write();
         plugin.getLogger().info("Podium \"" + board + "\" built in " + at.getWorld().getName() + " at " + layout.x() + " " + layout.y() + " " + layout.z());
@@ -145,7 +177,7 @@ final class Stands implements Listener {
         }
         if (closest == null) return null;
         stands.remove(closest);
-        closest.takeDown(plugin.steps());
+        closest.takeDown(closest.steps() == null ? plugin.steps() : closest.steps());
         write();
         plugin.getLogger().info("Podium \"" + closest.board() + "\" removed");
         return closest.board();

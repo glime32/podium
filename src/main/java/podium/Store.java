@@ -45,10 +45,10 @@ final class Store {
             boards.putAll(c.boards);
             skins.putAll(c.skins);
             owed.putAll(c.owed);
-        } catch (JsonParseException | NullPointerException e) {
-            // keep the damaged file for the owner instead of writing over it
+        } catch (IOException | JsonParseException | NullPointerException e) {
+            // keep the file for the owner instead of writing over it, even if the server is only not allowed to read it
             Files.move(file, file.resolveSibling("data-damaged.json"), StandardCopyOption.REPLACE_EXISTING);
-            throw new IOException(file + " was damaged and has been renamed to data-damaged.json", e);
+            throw new IOException(file + " could not be read and has been renamed to data-damaged.json", e);
         }
     }
 

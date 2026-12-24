@@ -35,9 +35,23 @@ record Board(String id, Count count, Period period, Material hand, String title,
         }
         Material hand = Material.matchMaterial(c.getString("hand", "air"));
         if (hand == null || !hand.isItem()) hand = Material.AIR;
-        List<List<String>> prizes = List.of(c.getStringList("prizes.1"), c.getStringList("prizes.2"), c.getStringList("prizes.3"));
-        return new Board(id, count, period, hand, c.getString("title"), c.getString("unit"), prizes,
+        List<List<String>> prizes = List.of(prize(c, 1), prize(c, 2), prize(c, 3));
+        return new Board(id, count, period, hand, text(c, "title", log), text(c, "unit", log), prizes,
                 new Ranking(count.id(), period, LocalDate.now()));
+    }
+
+    /** Without the first test, a prize removed from the file would be read from the example that comes with the plugin. */
+    private static List<String> prize(ConfigurationSection c, int place) {
+        return c.contains("prizes." + place, true) ? c.getStringList("prizes." + place) : List.of();
+    }
+
+    /** @return null, with a line in the console, if the text cannot be shown */
+    private static String text(ConfigurationSection c, String key, Logger log) {
+        String text = c.getString(key);
+        String wrong = text == null ? null : Messages.problem(text);
+        if (wrong == null) return text;
+        log.warning("Board \"" + c.getName() + "\": " + key + " ignored. " + wrong);
+        return null;
     }
 
     Component name() {

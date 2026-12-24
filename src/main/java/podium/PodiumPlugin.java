@@ -10,9 +10,12 @@ import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -74,8 +77,9 @@ public final class PodiumPlugin extends JavaPlugin implements Listener {
     public void onDisable() {
         journal.note("arret", "joueurs", Bukkit.getOnlinePlayers().size());
         journal.write();
-        stands.removeEntities();
         save();
+        // nothing of a podium is saved with its chunk, and Folia refuses to take entities away while it stops
+        if (!Bukkit.isStopping()) stands.removeEntities();
         Messages.close();
     }
 
@@ -227,6 +231,13 @@ public final class PodiumPlugin extends JavaPlugin implements Listener {
                             return Messages.of("done");
                         })))
                 .then(Commands.literal("reload").requires(PodiumPlugin::isAdmin).executes(c -> {
+                    try {
+                        new YamlConfiguration().load(getDataPath().resolve("config.yml").toFile());
+                    } catch (IOException | InvalidConfigurationException e) {
+                        // reading it anyway would leave no board at all
+                        c.getSource().getSender().sendMessage(Component.text("config.yml: " + e.getMessage(), NamedTextColor.RED));
+                        return 0;
+                    }
                     save();
                     load();
                     c.getSource().getSender().sendMessage(Messages.of("reloaded"));
