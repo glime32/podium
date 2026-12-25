@@ -18,7 +18,7 @@ One command builds it. No other plugin needed, nothing to install for players. *
 
 ## Install
 
-Paper or Folia 26.3, Java 25. Put `podium-1.0.1.jar` in `plugins/`, restart, stand where you want the podium and type `/podium create miners`.
+Paper or Folia 26.3, Java 25. Put `podium-1.0.2.jar` in `plugins/`, restart, stand where you want the podium and type `/podium create miners`.
 
 ## Configuration
 
